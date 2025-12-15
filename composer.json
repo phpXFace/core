@@ -1,0 +1,23 @@
+{
+  "name": "phpxface/core",
+  "type": "library",
+  "description": "phpXFace microservice framework",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Christian Pergande"
+    }
+  ],
+  "minimum-stability": "dev",
+  "require": {
+    "phpxface/core": "dev-master",
+    "phpxface/auth": "dev-master",
+    "doctrine/annotations": "1.*",
+    "doctrine/cache": "1.*",
+    "monolog/monolog": "1.22.0",
+    "ext-openssl": "*"
+  },
+  "autoload": {
+    "psr-0": { "phpXFace": "src/" }
+  }
+}
