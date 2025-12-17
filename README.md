@@ -1,78 +1,65 @@
+<p align="center">
+  <img src="logo.png" alt="phpXFace logo" width="160">
+</p>
+
 phpXFace
 ========
 
-phpXFace is a microservice/application framework written in PHP. It serves two primary purposes:
-- It can be used purely as an API framework exposing a REST interface.
-- Or as a richer application framework using a built-in, component‑based UI inspired by Android and JavaFX.
+An annotation‑driven microservice/application framework for PHP. Use it as:
 
-The aim of this framework is to build SaaS applications quickly by utilising a component and
-injection construct. It supports a plugin/module architecture so larger web applications can be
-composed without losing focus — teams can work on a single sub‑app and later add it to the main app.
-Composer manages the packages of each web application.
+- A lightweight REST API framework, or
+- A richer application framework with a component‑based UI inspired by Android and JavaFX (XML → PHP component tree).
 
-The framework is designed to scale horizontally and to handle high traffic, especially with nginx and HHVM/PHP‑FPM.
+This repository is published primarily for learning, experimentation, and historical reference. While the core works, it targets older PHP versions.
+The project remained largely untouched for years. In the meantime, several actively maintained frameworks emerged with similar concepts and broader ecosystems. That evolution reinforced the original learning purpose of phpXFace to understand frameworks from the inside out and gain hands‑on experience with architecture, performance, and tooling.
 
 
-History
--------
+Important maintenance notice:
+- This project will not be maintained by the original author going forward due to its legacy status.
+- There is no active maintenance or support. Community forks are welcome.
 
-phpXFace started in 2013 as a personal side project to explore building an annotation‑based micro API framework for PHP. The goal was to make API‑first development simple and fast while experimenting with design patterns, performance tuning, and profiling techniques.
+Contributions via PRs/issues are welcome in spirit, but they may not receive a response. See Project Status for details.
 
-By 2013–2014 the framework was functional and used to validate ideas like:
-- Annotation‑driven controllers and dependency injection
-- An XML‑based UI/component model inspired by Android and JavaFX
-- Modular, plugin‑oriented application structure for larger SaaS projects
 
-Although the core worked at the time, the project remained largely untouched for years. In the meantime, several actively maintained frameworks emerged with similar concepts and broader ecosystems. That evolution reinforced the original learning purpose of phpXFace: to understand frameworks from the inside out and gain hands‑on experience with architecture, performance, and tooling.
-
-Today the project is published openly for anyone curious about these ideas. Feel free to read the code, experiment, fork it, or adapt parts of it to your own needs. Contributions and issue reports are welcome.
+Project Status
+--------------
+- Origin: started as a personal side project in 2013 to explore annotations, DI, modular apps, and an XML‑driven UI.
+- Today: published openly for anyone curious about these ideas. Expect legacy code and APIs.
+- Maintenance: no longer maintained by the original author. Issues and PRs may not be reviewed or merged. Please consider forking if you need changes.
 
 
 Key Features
 ------------
-- Annotation‑driven DI and controller hooks
-- XML‑based UI definition (component tree → PHP objects)
-- Modular structure suitable for multi‑module SaaS
+- Annotation‑driven dependency injection and controller hooks
 - REST routing and view routing via a Front Controller
-- Resource bundles and configuration overlay (system/app level)
-- Simple caching toggles and IO minimisation for configs
+- XML‑based UI definition (component tree → PHP objects)
+- Modular, plugin‑oriented structure suitable for multi‑module SaaS
+- Resource bundles and configuration overlays (system/app level)
+- Simple caching toggles and I/O minimisation for configs
 
 
-Requirements
-------------
-- PHP (legacy codebase; originally targeted PHP 5.x). Modern PHP may work but is not guaranteed.
-- ext‑openssl (required)
-- Composer
-- Web server (nginx/Apache) and PHP‑FPM/CLI; HHVM was supported historically
+Compatibility
+-------------
+- Original target: PHP 5.x era. Some parts may run on newer PHP versions, but this is not guaranteed.
+- Required extensions: `ext-openssl`
+- Runtime: CLI and web server (nginx/Apache) with PHP‑FPM; HHVM was supported historically
+- Package manager: Composer
 
-Note: This project is educational/experimental and not actively maintained for modern PHP.
-
-
-Installation
-------------
-1. Install dependencies with Composer:
-
-   ```bash
-   composer install
-   ```
-
-2. Ensure your autoloader is required from your `index.php`:
-
-   ```php
-   $composerAutoloader = __DIR__ . "/../vendor/autoload.php";
-   if ($composerAutoloader && is_file($composerAutoloader) && is_readable($composerAutoloader)) {
-       require_once $composerAutoloader;
-   } else {
-       throw new RuntimeException('Please run: "composer install" to install dependencies.');
-   }
-   ```
+If you try newer PHP versions, feel free to share findings via issues/PRs for the benefit of others; responses are not guaranteed.
 
 
-Quick Start
------------
-Minimal front controller (`public/index.php`):
+Getting Started
+---------------
+1) Install dependencies with Composer:
+
+```bash
+composer install
+```
+
+2) Create a minimal front controller at `public/index.php`:
 
 ```php
+<?php
 $composerAutoloader = __DIR__ . '/../vendor/autoload.php';
 if ($composerAutoloader && is_file($composerAutoloader) && is_readable($composerAutoloader)) {
     require_once $composerAutoloader;
@@ -89,9 +76,9 @@ $frontController->run();
 exit(0);
 ```
 
-Example `config/applications.ini` (paths are examples):
+3) Define your applications in `config/applications.ini` (example paths):
 
-```
+```ini
 [applications]
 main[] = "myapp"
 
@@ -101,25 +88,103 @@ routes = "/var/www/myapp/config/routes.json"
 properties[] = "/var/www/myapp/config/project.ini"
 ```
 
-Then point your web server’s document root to `public/` and visit a defined route (see Routing below).
+4) Point your web server’s document root to `public/` and visit a defined route.
 
 
-The Concept
+Deployment
+----------
+Works with:
+
+apache + mod_php + php5.4 : ok
+
+apache + php5.4 + fpm : ok
+
+nginx + hhvm + fastcgi: ok
+
+With nginx + hhvm + fastcgi on a (Dell XPS 13 Haswell Developer Edition) 1 core, 1024 ram
+ubuntu VM it renders 100 000 elements in approx. 300ms
+
+Routing Overview
+----------------
+Routes are defined in JSON by your application and consumed by the Front Controller. A typical route maps an HTTP method and path to a controller action (via annotations). For examples, search the source for controllers under `src/phpXFace` and tests under `tests/src/phpXFace`.
+
+URL Routing
 -----------
 
-An XML file is the starting point and not a controller. The XML contains nested elements
-similar to HTML, but each element in the XML represents a component. For every component
-there is a corresponding PHP class. The XML also knows which controller to use.
+URL routes are defined in a JSON file under the `{ "routes": { } }` section.
 
-phpXFace will marshal the XML file into a component object tree. After that, it will
-invoke the controller (if applicable) which can contain hooks. Every element/component
-in the XML can have an identifier. If such a component has an identifier, phpXFace will hold
-a reference to the component object with that identifier. Those references can be injected
-into the controller fields that request them via annotations.
+Example
 
+```json
+{
+  "routes": {
+    "main": "myapp/platform/main/views/main.xml",
+    "customers": {
+      "_path": "myapp/platform/customer/views/customer.xml",
+      "{token}": "myapp/platform/customer/views/customer_details.xml"
+    }
+  }
+}
+```
+
+Would represent, for example:
+
+```
+http://localhost/main
+http://localhost/customer
+http://localhost/customer/123456789
+```
+
+Calling with REST:
+
+```json
+{
+  "services": {
+    "api": {
+      "v1": {
+        "vat": "myapp\\platform\\vat\\services\\Vat",
+        "packages": {
+          "_path": "myapp\\platform\\package\\services\\PackageService",
+          "allocation": {
+            "_path": "myapp\\platform\\package\\services\\PackageService",
+            "reseller": {
+              "{reseller}": "myapp\\platform\\package\\services\\PackageService"
+            }
+          },
+          "{token}": {
+            "_path": "myapp\\platform\\package\\services\\PackageService",
+            "feature_toggles": "myapp\\platform\\package\\services\\FeatureToggleService"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Would represent, for example:
+
+```
+http://localhost/api/v1/vat
+http://localhost/api/v1/packages
+http://localhost/api/v1/packages/allocation
+http://localhost/api/v1/packages/allocation/reseller/123456789
+http://localhost/api/v1/packages/123456789
+http://localhost/api/v1/packages/123456789/feature_toggles
+```
+
+
+XML UI Concept (Optional)
+-------------------------
+Beyond REST APIs, phpXFace supports a component‑based UI defined in XML. Each XML element corresponds to a PHP component class that is instantiated and composed into a tree (similar to Android layouts/JavaFX). This lets you:
+
+- Describe views declaratively
+- Bind resources and properties
+- Compose reusable widgets/components
+
+If you are building API‑only services, you can ignore the UI layer entirely.
 
 The view is based on an custom XML User Interface Language markup:
-
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <Phpxface environment="Development" lang="en-GB" release="0.0.1" xmlns:pxf="http://www.w3.org/2001/XMLSchema-instance" pxf:schemaLocation="">
@@ -200,107 +265,14 @@ class Controller extends Application implements PXFController{
 }
 
 ?>
-
 ```
-
-Front Controller
-================
-
-PhpXFace provides a front controller in a separate package. The front controller has two
-different kind of dispatchers. One for REST calls and one for "view" calls. The REST calls
-are routed directly to a service. REST routes having a prefix of '/rest' or '/api'.
-
-Set-up your entry point index.php:
-
-```php
-$composerAutoloader = __DIR__."/../vendor/autoload.php";
-if ( $composerAutoloader && is_file( $composerAutoloader ) && is_readable( $composerAutoloader ) ) {
-	require_once $composerAutoloader;
-} else {
-	throw new RuntimeException( 'Please run: "composer install" to install dependencies.' );
-}
-
-$bootstrap = new \phpXFace\core\lib\bootstrap\Bootstrap();
-$bootstrap->registerApplications( __DIR__ . '/../config/applications.ini' );
-
-$frontController = new \phpXFace\core\lib\FrontController();
-$frontController->run();
-
-exit( 0 );
-```
-
-URL Routing
-===========
-
-URL routes are defined in a JSON file under the `{ "routes": { } }` section.
-
-Example
-
-```json
-{
-  "routes": {
-    "main": "myapp/platform/main/views/main.xml",
-    "customers": {
-      "_path": "myapp/platform/customer/views/customer.xml",
-      "{token}": "myapp/platform/customer/views/customer_details.xml"
-    }
-  }
-}
-```
-
-Would represent for example:
-
-```
-http://localhost/main
-http://localhost/customer
-http://localhost/customer/123456789
-```
-
-Calling with REST:
-
-```json
-{
-  "services": {
-    "api": {
-      "v1": {
-        "vat": "myapp\\platform\\vat\\services\\Vat",
-        "packages": {
-          "_path": "myapp\\platform\\package\\services\\PackageService",
-          "allocation": {
-            "_path": "myapp\\platform\\package\\services\\PackageService",
-            "reseller": {
-              "{reseller}": "myapp\\platform\\package\\services\\PackageService"
-            }
-          },
-          "{token}": {
-            "_path": "myapp\\platform\\package\\services\\PackageService",
-            "feature_toggles": "myapp\\platform\\package\\services\\FeatureToggleService"
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-Would represent for example:
-
-```
-http://localhost/api/v1/vat
-http://localhost/api/v1/packages
-http://localhost/api/v1/packages/allocation
-http://localhost/api/v1/packages/allocation/reseller/123456789
-http://localhost/api/v1/packages/123456789
-http://localhost/api/v1/packages/123456789/feature_toggles
-```
-
 
 Config Properties
-=================
+-----------------
 
-Every project has its config folder where all relevant properties are set or overwriting 
-other settings. The file name of the property file is not critical but the sections inside 
-the property file. All config files are loaded automatically and accessible through the 
+Every project has its config folder where all relevant properties are set or overwriting
+other settings. The file name of the property file is not critical but the sections inside
+the property file. All config files are loaded automatically and accessible through the
 dependency injection (see below on how to access them).
 
 Here are some:
@@ -372,7 +344,7 @@ class MyAppModel extends Injector implements IMyAppModel{
 ```
 
 Injections
-==========
+----------
 
 Type of injections:
 
@@ -393,10 +365,10 @@ Type of injections:
 ```
 
 Custom Components
-=================
+-----------------
 
-Your custom components must extend either the AbstractComposite or AbstractComponent class. 
-Once done you simply put the "Element" name and the class name including the namespace in 
+Your custom components must extend either the AbstractComposite or AbstractComponent class.
+Once done you simply put the "Element" name and the class name including the namespace in
 your property file under the **[components]** section.
 
 Example:
@@ -408,11 +380,11 @@ Sneak = "\\app\\lib\\components\\Sneak"
 
 
 Inheriting Views
-================
+----------------
 
-You can include other views into an existing view. Every view might have its own controller. 
-A controller can only access child components and cannot break out to a parent component. 
-But this also means that a root component controller could access all child components 
+You can include other views into an existing view. Every view might have its own controller.
+A controller can only access child components and cannot break out to a parent component.
+But this also means that a root component controller could access all child components
 including those inherited.
 
 ```php
@@ -424,124 +396,67 @@ including those inherited.
 ```
 
 Caching
-=======
-APC caching for component object tree's is implemented. Inherited views will be cached 
+-------
+APC caching for component object tree's is implemented. Inherited views will be cached
 separately to keep the object size low and have them decoupled.
 
-Testing
-=======
-This repository includes a set of unit tests under `tests/`.
 
-Prerequisites:
-- Ensure dependencies are installed (`composer install`).
-- Install PHPUnit (globally or as a dev dependency in a parent project).
-
-Typical commands:
-- If you have a global PHPUnit:
-  ```bash
-  phpunit --bootstrap vendor/autoload.php tests
-  ```
-- Or, if PHPUnit is available as `./vendor/bin/phpunit` in your environment:
-  ```bash
-  ./vendor/bin/phpunit --bootstrap vendor/autoload.php tests
-  ```
-
-Notes:
-- Example base test class can be found at `tests/src/phpunit/PhpxfacePHPUnitTestClass.php`.
-- Some tests expect configuration files under `tests/src/testConfigs`.
-
-Deployment
-==========
-Works with:
-
-apache + mod_php + php5.4 : ok
-
-apache + php5.4 + fpm : ok
-
-nginx + hhvm + fastcgi: ok
-
-With nginx + hhvm + fastcgi on a (Dell XPS 13 Haswell Developer Edition) 1 core, 1024 ram 
-ubuntu VM it renders 100 000 elements in approx. 300ms
-
-Components
-==========
-
-### Layouts
-
-- Pane
-- Panel
-- BorderPane
-- GridPane
-- FlowPane
-- HBox
-- VBox
-- StackPane
-- TabPane
-- Accordion
-
-### Controls
-
-- Button
-- Checkbox
-- Radiobox
-- ComboBox
-- Dialog
-- FormGroup
-- Hyperlink
-- Label
-- ScrollPane
-- SplitPane
-- ListView
-- ListItem
-- TextField
-- Menu
-- MenuBar
-- MenuItem
-- MenuGroup
-- Breadcrumb
-- DropdownMenu
-
-### Shape
-
-- Text
-- Alert
-- Badge
-- Divider
-- Icon
-- Label
-- PageHeader
-- Heading
-- Abbreviation
-- DescriptionList
-- HelpBlock
-- Image
-- Paragraph
-- Timeline
-
-### Table
+Project Layout
+--------------
+- `src/phpXFace/core/lib/*` — core framework libraries (bootstrap, DI, routing, XML, etc.)
+- `config/` — app registration/configuration examples (e.g., `applications.ini`)
+- `tests/` — PHPUnit tests and sample development assets
+- `vendor/` — Composer dependencies
 
 
-Composer Install
-=================
-```json
-{
-    "require": {
-        "phpxface/core": "dev-develop"
-    }
-}
+Running Tests
+-------------
+The repository includes a legacy PHPUnit test setup. Depending on your environment and PHP version, some tests may require adjustments.
+
+```bash
+./vendor/bin/phpunit -c tests/src/phpunit
 ```
 
-
-Project Status
-==============
-This is an experimental/educational project originally built in 2013–2014 and later published for reference. It is not actively maintained for modern PHP versions. Expect legacy patterns and APIs.
+Tip: If tests fail on modern PHP versions, please open an issue with your PHP version and logs.
 
 
 Contributing
-============
-Contributions are welcome for documentation improvements, examples, or small fixes. For larger changes, please open an issue to discuss your proposal first. When submitting a PR, include clear steps to reproduce and tests when possible.
+------------
+Note: This repository is not actively maintained by the original author. You are encouraged to fork the project and maintain changes independently. If you still prefer to open a PR, please understand it may not be reviewed.
+
+If you submit contributions, please:
+
+1) Open an issue first to discuss substantial changes (responses are not guaranteed).
+2) Keep PRs focused and small where possible.
+3) Match the existing coding style and structure.
+4) Include tests when feasible, or describe manual verification steps.
+
+For security‑related issues, please do not open a public issue. Instead, reach out privately (see Security below).
+
+
+Security
+--------
+There is no active security response for this repository. Do not use this project for production workloads without performing your own security review.
+
+If you still wish to report a vulnerability, you may open a minimal issue to request a contact channel, but a response is not guaranteed. Consider maintaining a private fork with your fixes.
+
+
+Roadmap
+-------
+There is no official roadmap. Future direction is community‑owned via forks. Possible areas of exploration (if you decide to maintain a fork):
+
+- Document examples for modern PHP versions
+- Optional shims/polyfills for compatibility
+- CI to exercise a small supported matrix
+
+If you’d like to coordinate with others, you can open an issue, but engagement is not guaranteed.
 
 
 License
-=======
-MIT License. See the `composer.json` metadata. If a `LICENSE` file is missing, the project is still intended to be licensed under MIT.
+-------
+This project is open‑source software. See the `LICENSE` file for details.
+
+
+Acknowledgements
+----------------
+This project was inspired by ideas from Android, JavaFX, and various PHP frameworks from the early 2010s. Thanks to everyone who explores, reports issues, and submits improvements.
